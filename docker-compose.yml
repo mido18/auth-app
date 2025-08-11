@@ -1,0 +1,62 @@
+version: '3.9'
+
+services:
+  mongo:
+    image: mongo:6
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  server:
+    build:
+      context: ./server
+      target: dev
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - JWT_SECRET=supersecret
+      - MONGO_URI=mongodb://mongo:27017/authdb
+      - CORS_ORIGIN=http://localhost:3000
+    depends_on:
+      - mongo
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+
+  client:
+    build:
+      context: ./client
+    environment:
+      - REACT_APP_API_BASE_URL=http://localhost:3001
+    depends_on:
+      - server
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+
+  e2e:
+    build:
+      context: ./server
+      target: dev
+    environment:
+      - NODE_ENV=test
+      - JWT_SECRET=supersecret
+      - MONGO_URI=mongodb://mongo:27017/e2e_test
+      - CORS_ORIGIN=http://localhost:3000
+    depends_on:
+      - mongo
+    command: npm run test:e2e
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+    profiles:
+      - test
+
+volumes:
+  mongo-data: 

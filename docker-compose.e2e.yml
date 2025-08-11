@@ -1,0 +1,16 @@
+version: '3.9'
+
+services:
+  e2e-tests:
+    build:
+      context: ./client
+    environment:
+      - REACT_APP_API_BASE_URL=http://server:3001
+    depends_on:
+      - server
+      - client
+    command: npm run test:e2e
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    network_mode: "auth-app_default"
